@@ -14,6 +14,7 @@
   <a href="https://github.com/NullLabTests/jlens-workspace"><img src="https://img.shields.io/github/last-commit/NullLabTests/jlens-workspace" alt="Last Commit"></a>
   <a href="https://github.com/NullLabTests/jlens-workspace"><img src="https://img.shields.io/github/repo-size/NullLabTests/jlens-workspace" alt="Repo Size"></a>
   <a href="https://github.com/NullLabTests/jlens-workspace/issues"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"></a>
+  <a href="https://transformer-circuits.pub/2026/workspace/"><img src="https://img.shields.io/badge/Based_on-Global_Workspace_(2026)-8957e5.svg" alt="Based on: Verbalizable Representations Form a Global Workspace"></a>
 </p>
 
 **A self-contained, CPU-runnable reference implementation** of Jacobian-lens style causal direction discovery, layer-wise subspace analysis, and activation patching in a transformer residual stream.
