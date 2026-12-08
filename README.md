@@ -258,6 +258,26 @@ See **[NullLabTests/Neuralese](https://github.com/NullLabTests/Neuralese)** (loc
 
 In short: **J-space work helps us locate and perturb meaningful internal directions; Neuralese-style work helps us externalize and audit latent messages.** Both are needed if we want to understand — and responsibly govern — emergent behaviors in single models and in swarms.
 
+### Related AGI/ASI & swarm research (selected, 2026)
+
+These papers give broader context for why internal-representation + latent-channel interpretability matters as systems move from single agents to swarms:
+
+- **From AGI to ASI** (arXiv:2606.12683, 2026) — surveys pathways from AGI to ASI, including scaling, paradigm shifts, recursive improvement, and *ASI emerging from large-scale multi-agent collectives*.
+- **AI Agents Can Self-Govern** (arXiv:2612.07908, 2026) — examines self-governance in agent swarms on shared infrastructure; highlights coordination benefits and the governance/monitoring surface of shared agent substrates.
+- **More than Independent: Salience and Precedent in Schelling Point Collusion within LLM Swarms** (arXiv:2611.39412, 2026) — shows how LLM swarms can converge/collude via salience/precedent; a concrete emergent-behavior risk that motivates mechanistic and communication-channel auditing.
+- **Scaling Multi-Agent Intelligence with Substrate-Centric Coordination** (arXiv:2610.16120, 2026) — studies scaling limits of LLM multi-agent systems and proposes substrate-centric coordination; relevant to how swarm structure shapes capability and failure modes.
+
+### Popular swarm / multi-agent repos (implementation context, star/fork snapshots)
+
+High-visibility open-source projects (useful as real-world swarm/orchestration targets for interpretability & monitoring work; star/fork counts are approximate snapshots observed Dec 2026):
+
+- [ruvnet/ruflo](https://github.com/ruvnet/ruflo) (Claude-flow) — multi-agent swarm orchestration / agent harness; ~83k★ / ~9.8k forks.
+- [paperclipai/paperclip](https://github.com/paperclipai/paperclip) — multi-agent orchestration platform; ~102k★.
+- [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) — agent runtime/infrastructure with very large 2026 star growth (hundreds of k★ in public listings).
+- [EvoMap/awesome-agent-swarm](https://github.com/EvoMap/awesome-agent-swarm) — curated index of agent-swarm frameworks/systems (useful map of the ecosystem).
+
+These implementation ecosystems are where “internal thinking” questions become operational: when many agents coordinate, we need both *representation-level* readouts (J-lens/J-space style) and *message-level* latent auditing (Neuralese-style) to detect, understand, and constrain emergent swarm behavior.
+
 ---
 
 ## License and Attribution
