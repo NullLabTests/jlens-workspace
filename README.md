@@ -42,6 +42,8 @@ Derives from the methodology introduced in Anthropic's **["Verbalizable Represen
 - [Relation to the Original Research](#relation-to-the-original-research)
 - [File Reference](#file-reference)
 - [Extensions and Future Work](#extensions-and-future-work)
+- [Fresh directions from recent (2025–2026) interpretability literature](#fresh-directions-from-recent-20252026-interpretability-literature)
+- [Connection to Neuralese (latent-space / swarm interpretability)](#connection-to-neuralese-latent-space--swarm-interpretability)
 - [License and Attribution](#license-and-attribution)
 
 ---
@@ -192,6 +194,9 @@ This implementation captures the **mathematical skeleton** of these phenomena in
 | `jlens_workspace.py` | Full experiment script (~330 lines) |
 | `results.json` | Quantitative results from the canonical run |
 | `figures/` | Generated visualizations (created on run) |
+| `toy/` | Earlier self-contained "J-Space / J-Lens Toy" snapshot (script + results + README + image) copied over from the local `jspace_toy_experiments.zip` for provenance/iteration history |
+| `toy/jlens_toy.py` | Minimal toy script (finite-diff Jacobian + causal patching) |
+| `toy/results.json` | Toy run results |
 | `LICENSE` | MIT License |
 | `requirements.txt` | Python dependencies |
 | `.gitignore` | Standard Python / PyTorch ignores |
@@ -212,9 +217,54 @@ The following extensions would incrementally increase realism and analytical pow
 
 ---
 
+## Fresh directions from recent (2025–2026) interpretability literature
+
+The J-lens / global-workspace picture is moving quickly. The papers below (all arXiv, checked Dec 2026) suggest concrete next experiments for this repo and, importantly, set expectations about what J-space does *and does not* buy you.
+
+| Paper | What it adds | Why it matters here |
+|---|---|---|
+| [Verbalizable Representations Form a Global Workspace in Language Models](https://arxiv.org/abs/2607.15495) (Gurnee et al., 2026) | Original J-lens / J-space framing: verbalizable residual-stream directions with workspace-like functional properties (report, summon/hold, route intermediate reasoning, broadcast). | The baseline this toy is mirroring. |
+| [A Mathematical Theory of the Jacobian Lens](https://arxiv.org/abs/2610.31955) (2026) | Theory: J-lens preferentially finds *coherent* features (leading, spatially coherent finite-time Lyapunov-like modes) whose small perturbations amplify across layers, stay consistent across positions/contexts. Introduces $\omega$-J-lenses emphasizing different temporal scales. | Explains *why* finite-diff Jacobian directions can be meaningful; motivates trying $\omega$-J-lenses / multi-scale readouts instead of a single Jacobian. |
+| [Verbalizable Representations Emerge Before Workspace Functions in Language Models](https://arxiv.org/abs/2612.06539) (Dabir et al., 2026, Pythia checkpoints) | Separates three timelines: representational *availability* (readable early) ≠ causal *relevance* (later) ≠ workspace-like *function* (weak throughout). Ablating J-space directions perturbs outputs, but probe-swap / hold / introspection-style functional tests stay near floor. | A key caution: a readable/ablatable direction is not automatically a controllable "workspace handle". Our toy should be read as a mechanism demo, not proof of function. |
+| [Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?](https://arxiv.org/abs/2609.01924) (Wang & Reid, 2026) | In looped transformers (Ouro/Huginn) you need one lens per iteration; a single final lens fails. Read/edit windows differ by architecture; Ouro rebuilds/cancels state each loop so edits don't persist like in standard transformers. | Shows J-space structure is *architecture- and dynamics-dependent*. Natural extension: run this analysis on recurrent/looped toy blocks and measure edit persistence. |
+| [Measuring Mechanistic Uncertainty in Large Language Models via Causal Robustness](https://arxiv.org/abs/2610.22636) (Komanduri et al., 2026) | Defines *mechanistic uncertainty* via causal robustness margin: minimum internal intervention (along J-lens steering vectors) needed to flip an output. Incorrect/uncertain answers have smaller margins; margins grow after correct knowledge injection. | Turns J-lens directions into a quantitative safety/faithfulness signal (not just visualization). A toy version: measure margin-to-flip for correct vs. incorrect concept mappings. |
+| [Short Horizons and Sparse Concepts: a Mathematical View of the Readout in the J-lens](https://arxiv.org/abs/2608.25347) (2026) | Frames J-lens as a first-order causal transfer operator to expected future readouts; Jacobian energy is sparse, decays with depth, decomposes into diagonal pathways + critical positions; proposes improved readout/decoupling. | Suggests reporting Jacobian energy spectra / sparsity, not just top-k directions. |
+| [The Ignition Index: Measuring Global Workspace Dynamics in Language Models](https://arxiv.org/abs/2608.05160) (2026) | Scalar "Ignition Index" (sigmoid steepness of probe accuracy vs. signal strength across layers) to test GWT-style all-or-none transitions; validated with shuffled-label controls; compares architectures/training. | A complementary, probe-based way to test "ignition" claims that this repo currently makes qualitatively. |
+
+### What to try next in this repo (concrete, small)
+
+1. **Availability vs. causal relevance vs. function.** Keep the current readout/patch demo, but add an explicit probe-swap/hold test and label outcomes separately (following arXiv:2612.06539) so we don't over-claim.
+2. **Robustness margin.** For each prompt, binary-search the smallest patch strength along a discovered direction that flips the answer; compare margins for correct vs. noisy/training-early checkpoints (arXiv:2610.22636).
+3. **Energy/sparsity report.** Log Jacobian row-norm spectrum and layerwise energy decay; see if the "ignition" layer is also where energy concentrates (arXiv:2608.25347).
+4. **Looped variant.** Wrap the same block recurrently and test per-iteration lenses / edit persistence (arXiv:2609.01924).
+5. **Temporal scale.** Experiment with $\omega$-J-lens style readouts that weight future-token horizons differently (arXiv:2610.31955).
+
+> Note: these are literature pointers for future work; only the original toy experiment in this repo has been run and recorded in `results.json`.
+
+---
+
+## Connection to Neuralese (latent-space / swarm interpretability)
+
+This repo studies **readable, causally testable directions inside a single model's residual stream** (a J-space / global-workspace lens). A closely related but complementary question is: *what happens when models communicate in that latent space rather than through text?*
+
+See **[NullLabTests/Neuralese](https://github.com/NullLabTests/Neuralese)** (local context: `~/neuralese` when present) for the companion research harness. Neuralese externalizes a residual-stream representation into an explicit stack of residual-vector-quantization (RVQ) codes ("idea" codes) that can be encoded, inspected, reconstructed in latent space, and measured for fidelity — exposed via Python API / CLI / MCP tool surface.
+
+**Why the overlap matters (and why we should care):**
+
+- **Same substrate, different question.** J-lens asks "what verbalizable concept is this model *about* to use internally?"; Neuralese asks "can we make the internal/latent channel itself an inspectable artifact?" Together they frame internal thinking as something we can *read* (J-lens) and *hand off / measure* (Neuralese).
+- **Emergent behavior in swarms / multi-agent systems.** As agents pass hidden states, KV-cache summaries, or compressed latent messages (instead of plain text), coordination can become *faster* but *less auditable*. Understanding the internal representations that mediate those messages is prerequisite to monitoring, red-teaming, and setting limits on emergent swarm behavior.
+- **Safety & monitorability.** Recent work shows latent communication is real and measurable in controlled settings but brittle/limited in others; opaque compression pressure can push model-invented codes away from human-legible form. Mechanistic readouts (J-lens directions, causal margins, ignition dynamics) are one route to keep a "window" into what is being optimized or communicated.
+- **Honest scope.** Neither project claims frontier models already use these exact schemes in the wild. The value is infrastructure for *measurement*: make claims about internal thinking testable, reproducible, and falsifiable before trusting them in high-stakes or multi-agent deployments.
+
+In short: **J-space work helps us locate and perturb meaningful internal directions; Neuralese-style work helps us externalize and audit latent messages.** Both are needed if we want to understand — and responsibly govern — emergent behaviors in single models and in swarms.
+
+---
+
 ## License and Attribution
 
 MIT — see [LICENSE](LICENSE).
 
 Originally developed in collaboration with Grok (xAI), 2026.  
 Inspired by Anthropic's *"Verbalizable Representations Form a Global Workspace in Language Models"* (Transformer Circuits, 2026).
+
+Toy snapshot in `toy/` also by Grok (xAI) + TheGoldenAnchor, July 2026 (see `toy/README.md`).
